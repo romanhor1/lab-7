@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PromoWave React App</title>
+    <meta
+      name="description"
+      content="Лабораторная работа №7. React-приложение без Node.js по теме разработки рекламного веб-сайта."
+    />
+
+    <style>
+      :root {
+        font-family: Inter, Arial, sans-serif;
+        color: #1f2937;
+        background: #f8fafc;
+        line-height: 1.5;
+        font-weight: 400;
+        --primary: #4f46e5;
+        --primary-dark: #3730a3;
+        --accent: #f59e0b;
+        --border: #dbe2ea;
+        --card: #ffffff;
+        --soft: #eef2ff;
+        --text-muted: #6b7280;
+        --shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(circle at top left, rgba(79, 70, 229, 0.12), transparent 22%),
+          radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 18%),
+          #f8fafc;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button, input, textarea, select { font: inherit; }
+
+      .container { width: min(1140px, calc(100% - 32px)); margin: 0 auto; }
+
+      .header {
+        position: sticky; top: 0; z-index: 20;
+        background: rgba(248, 250, 252, 0.9);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid rgba(219, 226, 234, 0.9);
+      }
+
+      .nav {
+        min-height: 78px;
+        display: flex; justify-content: space-between; align-items: center; gap: 24px;
+      }
+
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .brand strong { display: block; font-size: 1.05rem; }
+      .brand p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+      .brand-mark {
+        width: 42px; height: 42px; display: grid; place-items: center;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white; font-weight: 700; box-shadow: var(--shadow);
+      }
+
+      .nav nav { display: flex; flex-wrap: wrap; gap: 20px; color: #334155; }
+      .nav nav a:hover { color: var(--primary); }
+
+      .hero { padding: 72px 0 42px; }
+
+      .hero-grid {
+        display: grid; grid-template-columns: 1.2fr 0.8fr;
+        gap: 28px; align-items: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--primary);
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 4vw, 3.8rem);
+        line-height: 1.1;
+        max-width: 700px;
+      }
+
+      .hero-text, .section-text { color: var(--text-muted); max-width: 720px; }
+
+      .hero-actions {
+        display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px;
+      }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 46px; padding: 0 18px; border-radius: 14px;
+        border: none; cursor: pointer; transition: 0.2s ease; font-weight: 600;
+      }
+
+      .btn:hover { transform: translateY(-1px); }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white; box-shadow: var(--shadow);
+      }
+
+      .btn-secondary {
+        background: white; color: #0f172a; border: 1px solid var(--border);
+      }
+
+      .hero-card, .card, .applications-card, .faq-item {
+        background: var(--card);
+        border: 1px solid rgba(219, 226, 234, 0.9);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-card { padding: 24px; }
+      .hero-card h3 { margin-top: 0; }
+      .hero-card ul { padding-left: 18px; color: #334155; }
+
+      .stats {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 12px; margin-top: 22px;
+      }
+
+      .stats div {
+        padding: 14px; border-radius: 18px; background: var(--soft); text-align: center;
+      }
+
+      .stats strong { display: block; font-size: 1.4rem; }
+      .stats span { color: var(--text-muted); font-size: 0.9rem; }
+
+      .section { padding: 40px 0; }
+
+      .section-soft {
+        background: linear-gradient(180deg, rgba(238, 242, 255, 0.85), rgba(248, 250, 252, 0.4));
+        border-top: 1px solid rgba(219, 226, 234, 0.6);
+        border-bottom: 1px solid rgba(219, 226, 234, 0.6);
+      }
+
+      .section-heading { margin-bottom: 24px; }
+      .section-heading h2 { margin: 0 0 8px; font-size: clamp(1.8rem, 3vw, 2.5rem); }
+
+      .cards-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+      }
+
+      .card { padding: 22px; }
+      .card h3 { margin-top: 0; margin-bottom: 10px; }
+      .card p { color: #475569; }
+
+      .filters {
+        display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+      }
+
+      .filter {
+        min-height: 42px; border: 1px solid var(--border); background: white;
+        padding: 0 16px; border-radius: 999px; cursor: pointer;
+      }
+
+      .filter.active {
+        background: var(--primary); color: white; border-color: var(--primary);
+      }
+
+      .tag {
+        display: inline-block; margin-bottom: 12px; padding: 6px 12px;
+        border-radius: 999px; background: rgba(79, 70, 229, 0.12);
+        color: var(--primary); font-size: 0.88rem; font-weight: 700;
+      }
+
+      .review-card span { color: var(--text-muted); }
+      .review-text { min-height: 92px; }
+
+      .faq-list { display: grid; gap: 14px; }
+      .faq-item { padding: 6px 18px; }
+
+      .faq-button {
+        width: 100%; background: transparent; border: none; min-height: 58px;
+        display: flex; justify-content: space-between; gap: 16px; align-items: center;
+        cursor: pointer; text-align: left; font-weight: 600;
+      }
+
+      .faq-answer { margin: 0 0 18px; color: #475569; }
+
+      .contact-grid {
+        display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: start;
+      }
+
+      .contact-form { display: grid; gap: 14px; }
+
+      .contact-form label { display: grid; gap: 8px; font-weight: 600; }
+
+      .contact-form input, .contact-form textarea, .contact-form select {
+        width: 100%; padding: 14px 16px; border: 1px solid var(--border);
+        border-radius: 16px; background: white; outline: none;
+      }
+
+      .contact-form input:focus,
+      .contact-form textarea:focus,
+      .contact-form select:focus {
+        border-color: rgba(79, 70, 229, 0.8);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+      }
+
+      .error { color: #dc2626; font-size: 0.9rem; font-weight: 400; }
+      .form-status { margin: 0; color: var(--primary-dark); font-weight: 600; }
+
+      .applications-card { padding: 22px; }
+      .applications-card h3 { margin-top: 0; }
+      .applications-note, .empty-state { color: var(--text-muted); }
+
+      .applications-list { display: grid; gap: 12px; }
+
+      .application-item {
+        padding: 14px; border-radius: 18px; background: var(--soft);
+        border: 1px solid rgba(79, 70, 229, 0.12);
+      }
+
+      .application-item strong, .application-item span, .application-item small { display: block; }
+      .application-item span, .application-item small { color: var(--text-muted); }
+      .application-item p { margin: 8px 0; }
+
+      .footer { padding: 30px 0 50px; color: #475569; }
+
+      .footer-row {
+        display: flex; justify-content: space-between; gap: 20px; align-items: center;
+        border-top: 1px solid rgba(219, 226, 234, 0.9); padding-top: 24px;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid, .contact-grid, .cards-grid { grid-template-columns: 1fr; }
+        .nav { flex-direction: column; padding: 14px 0; }
+        .footer-row { flex-direction: column; align-items: flex-start; }
+      }
+
+      @media (max-width: 560px) {
+        .container { width: min(100% - 24px, 1140px); }
+        .hero { padding-top: 36px; }
+        .stats { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+      const { useEffect, useMemo, useState } = React
+
+      const services = [
+        { id: 1, title: 'Создание лендингов', description: 'Разработка продающих одностраничных сайтов для рекламы услуг и акций.', price: 'от 25 000 ₽' },
+        { id: 2, title: 'Контекстная реклама', description: 'Настройка рекламных кампаний для привлечения целевой аудитории.', price: 'от 18 000 ₽' },
+        { id: 3, title: 'SMM-продвижение', description: 'Ведение социальных сетей и запуск рекламных объявлений.', price: 'от 20 000 ₽' }
+      ]
+
+      const portfolio = [
+        { id: 1, title: 'Сайт для фитнес-клуба', category: 'Лендинг', result: '+42% заявок' },
+        { id: 2, title: 'Рекламная кампания для кафе', category: 'Реклама', result: 'CTR 8.1%' },
+        { id: 3, title: 'Продвижение студии дизайна', category: 'SMM', result: '+3 500 подписчиков' },
+        { id: 4, title: 'Сайт для автосервиса', category: 'Лендинг', result: '+27% звонков' },
+        { id: 5, title: 'Таргет для курсов', category: 'Реклама', result: '112 лидов за месяц' },
+        { id: 6, title: 'Продвижение салона красоты', category: 'SMM', result: '+64% охватов' }
+      ]
+
+      const reviews = [
+        { id: 1, author: 'Ирина Смирнова', company: 'Салон красоты “Shine”', text: 'После запуска нового сайта количество обращений заметно выросло. Интерфейс получился современным и понятным.' },
+        { id: 2, author: 'Максим Волков', company: 'Автосервис “Drive”', text: 'Понравилась структура рекламного сайта и удобная форма заявки. Клиенты стали чаще оставлять обращения.' },
+        { id: 3, author: 'Ольга Крылова', company: 'Студия интерьера “Nova”', text: 'Приложение выглядит аккуратно, быстро работает и хорошо показывает наши услуги.' }
+      ]
+
+      const faq = [
+        { id: 1, question: 'Сколько времени занимает разработка рекламного сайта?', answer: 'В среднем от 5 до 14 дней в зависимости от объёма разделов и наполнения.' },
+        { id: 2, question: 'Можно ли оставить заявку прямо на сайте?', answer: 'Да, в приложении реализована интерактивная форма обратной связи с проверкой введённых данных.' },
+        { id: 3, question: 'Какие технологии используются в проекте?', answer: 'В этом варианте используются React, JSX, компоненты, useState, useEffect и LocalStorage.' }
+      ]
+
+      function SectionTitle({ eyebrow, title, text }) {
+        return (
+          <div className="section-heading">
+            <p className="eyebrow">{eyebrow}</p>
+            <h2>{title}</h2>
+            {text && <p className="section-text">{text}</p>}
+          </div>
+        )
+      }
+
+      function Header() {
+        return (
+          <header className="header">
+            <div className="container nav">
+              <div className="brand">
+                <span className="brand-mark">P</span>
+                <div>
+                  <strong>PromoWave</strong>
+                  <p>React без установки Node.js</p>
+                </div>
+              </div>
+              <nav>
+                <a href="#services">Услуги</a>
+                <a href="#portfolio">Портфолио</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#contact">Контакты</a>
+              </nav>
+            </div>
+          </header>
+        )
+      }
+
+      function Hero({ applicationCount }) {
+        return (
+          <section className="hero">
+            <div className="container hero-grid">
+              <div>
+                <p className="eyebrow">Лабораторная работа №7</p>
+                <h1>Разработка рекламного веб-сайта на React</h1>
+                <p className="hero-text">
+                  Это фронтенд-приложение демонстрирует базовые возможности React:
+                  компонентный подход, состояние, фильтрацию карточек и интерактивную форму заявки.
+                </p>
+                <div className="hero-actions">
+                  <a className="btn btn-primary" href="#contact">Оставить заявку</a>
+                  <a className="btn btn-secondary" href="#portfolio">Смотреть кейсы</a>
+                </div>
+              </div>
+
+              <div className="hero-card">
+                <h3>Что реализовано</h3>
+                <ul>
+                  <li>React-компоненты и JSX</li>
+                  <li>useState и useEffect</li>
+                  <li>Фильтрация портфолио</li>
+                  <li>FAQ-аккордеон</li>
+                  <li>Форма с валидацией</li>
+                  <li>LocalStorage для заявок</li>
+                </ul>
+                <div className="stats">
+                  <div><strong>3</strong><span>услуги</span></div>
+                  <div><strong>6</strong><span>кейсов</span></div>
+                  <div><strong>{applicationCount}</strong><span>заявок</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function Services() {
+        return (
+          <section className="section" id="services">
+            <div className="container">
+              <SectionTitle
+                eyebrow="Основные возможности"
+                title="Услуги рекламного веб-сайта"
+                text="Блок построен через массив данных и переиспользуемые React-компоненты."
+              />
+              <div className="cards-grid">
+                {services.map((service) => (
+                  <article className="card" key={service.id}>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                    <strong>{service.price}</strong>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function Portfolio() {
+        const [category, setCategory] = useState('Все')
+        const categories = useMemo(() => ['Все', ...new Set(portfolio.map((item) => item.category))], [])
+        const filteredItems = useMemo(
+          () => category === 'Все' ? portfolio : portfolio.filter((item) => item.category === category),
+          [category]
+        )
+
+        return (
+          <section className="section section-soft" id="portfolio">
+            <div className="container">
+              <SectionTitle
+                eyebrow="Интерактивность"
+                title="Портфолио с фильтрацией"
+                text="Категория меняется без перезагрузки страницы благодаря React state."
+              />
+              <div className="filters">
+                {categories.map((item) => (
+                  <button
+                    key={item}
+                    className={item === category ? 'filter active' : 'filter'}
+                    onClick={() => setCategory(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              <div className="cards-grid">
+                {filteredItems.map((item) => (
+                  <article className="card" key={item.id}>
+                    <span className="tag">{item.category}</span>
+                    <h3>{item.title}</h3>
+                    <p>Результат продвижения: {item.result}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function Reviews() {
+        return (
+          <section className="section" id="reviews">
+            <div className="container">
+              <SectionTitle
+                eyebrow="Отзывы"
+                title="Мнение клиентов"
+                text="Секция показывает пример реального наполнения рекламного веб-сайта."
+              />
+              <div className="cards-grid">
+                {reviews.map((review) => (
+                  <article className="card review-card" key={review.id}>
+                    <p className="review-text">“{review.text}”</p>
+                    <strong>{review.author}</strong>
+                    <span>{review.company}</span>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function Faq() {
+        const [openedId, setOpenedId] = useState(1)
+
+        return (
+          <section className="section section-soft">
+            <div className="container">
+              <SectionTitle
+                eyebrow="FAQ"
+                title="Частые вопросы"
+                text="Аккордеон реализован через состояние активного элемента."
+              />
+              <div className="faq-list">
+                {faq.map((item) => {
+                  const opened = item.id === openedId
+                  return (
+                    <article className="faq-item" key={item.id}>
+                      <button
+                        className="faq-button"
+                        onClick={() => setOpenedId(opened ? null : item.id)}
+                      >
+                        <span>{item.question}</span>
+                        <span>{opened ? '−' : '+'}</span>
+                      </button>
+                      {opened && <p className="faq-answer">{item.answer}</p>}
+                    </article>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function ContactForm({ applications, setApplications }) {
+        const initialState = {
+          name: '',
+          phone: '',
+          service: services[0].title,
+          message: ''
+        }
+
+        const [form, setForm] = useState(initialState)
+        const [errors, setErrors] = useState({})
+        const [status, setStatus] = useState('')
+
+        function validate() {
+          const nextErrors = {}
+          if (form.name.trim().length < 2) nextErrors.name = 'Введите имя не короче 2 символов'
+          if (!/^\+?[0-9\s()-]{10,}$/.test(form.phone.trim())) nextErrors.phone = 'Введите корректный телефон'
+          if (form.message.trim().length < 10) nextErrors.message = 'Сообщение должно содержать минимум 10 символов'
+          return nextErrors
+        }
+
+        function handleChange(event) {
+          const { name, value } = event.target
+          setForm((prev) => ({ ...prev, [name]: value }))
+        }
+
+        function handleSubmit(event) {
+          event.preventDefault()
+          const nextErrors = validate()
+
+          if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors)
+            setStatus('Проверьте правильность заполнения формы.')
+            return
+          }
+
+          const newApplication = {
+            id: Date.now(),
+            ...form,
+            createdAt: new Date().toLocaleString('ru-RU')
+          }
+
+          const updatedApplications = [newApplication, ...applications]
+          setApplications(updatedApplications)
+          localStorage.setItem('promo-wave-applications-no-install', JSON.stringify(updatedApplications))
+
+          setErrors({})
+          setStatus('Заявка успешно сохранена в браузере.')
+          setForm(initialState)
+        }
+
+        return (
+          <section className="section" id="contact">
+            <div className="container contact-grid">
+              <div>
+                <SectionTitle
+                  eyebrow="Форма заявки"
+                  title="Оставить заявку"
+                  text="Форма показывает работу с React state, проверкой полей и LocalStorage."
+                />
+                <form className="contact-form" onSubmit={handleSubmit}>
+                  <label>
+                    Имя
+                    <input name="name" value={form.name} onChange={handleChange} placeholder="Ваше имя" />
+                    {errors.name && <span className="error">{errors.name}</span>}
+                  </label>
+
+                  <label>
+                    Телефон
+                    <input name="phone" value={form.phone} onChange={handleChange} placeholder="+7 (900) 000-00-00" />
+                    {errors.phone && <span className="error">{errors.phone}</span>}
+                  </label>
+
+                  <label>
+                    Услуга
+                    <select name="service" value={form.service} onChange={handleChange}>
+                      {services.map((service) => (
+                        <option value={service.title} key={service.id}>{service.title}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Сообщение
+                    <textarea
+                      name="message"
+                      value={form.message}
+                      onChange={handleChange}
+                      rows="5"
+                      placeholder="Кратко опишите задачу"
+                    />
+                    {errors.message && <span className="error">{errors.message}</span>}
+                  </label>
+
+                  <button className="btn btn-primary" type="submit">Отправить заявку</button>
+                  {status && <p className="form-status">{status}</p>}
+                </form>
+              </div>
+
+              <div className="applications-card">
+                <h3>Последние заявки</h3>
+                <p className="applications-note">
+                  Этот блок обновляется сразу после отправки формы.
+                </p>
+                <div className="applications-list">
+                  {applications.length === 0 ? (
+                    <p className="empty-state">Пока заявок нет. Заполни форму слева.</p>
+                  ) : (
+                    applications.slice(0, 4).map((item) => (
+                      <article className="application-item" key={item.id}>
+                        <strong>{item.name}</strong>
+                        <span>{item.phone}</span>
+                        <span>{item.service}</span>
+                        <p>{item.message}</p>
+                        <small>{item.createdAt}</small>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )
+      }
+
+      function Footer() {
+        return (
+          <footer className="footer">
+            <div className="container footer-row">
+              <div>
+                <strong>PromoWave</strong>
+                <p>Лабораторная работа №7 по теме «JS Framework Basic»</p>
+              </div>
+              <p>Выполнено на React без установки Node.js</p>
+            </div>
+          </footer>
+        )
+      }
+
+      function App() {
+        const [applications, setApplications] = useState([])
+
+        useEffect(() => {
+          const saved = localStorage.getItem('promo-wave-applications-no-install')
+          if (saved) setApplications(JSON.parse(saved))
+        }, [])
+
+        return (
+          <>
+            <Header />
+            <Hero applicationCount={applications.length} />
+            <Services />
+            <Portfolio />
+            <Reviews />
+            <Faq />
+            <ContactForm applications={applications} setApplications={setApplications} />
+            <Footer />
+          </>
+        )
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'))
+      root.render(<App />)
+    </script>
+  </body>
+</html>
